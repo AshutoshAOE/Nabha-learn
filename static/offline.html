@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - Nabha Learn</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom right, #fff5e6, #ffffff, #e6f7ff);
+        }
+        .container {
+            max-width: 600px;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        p {
+            color: #666;
+            line-height: 1.6;
+        }
+        .features {
+            margin-top: 30px;
+            text-align: left;
+        }
+        .feature {
+            margin: 10px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .reload-button {
+            margin-top: 30px;
+            padding: 12px 24px;
+            background: #ff6b00;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .reload-button:hover {
+            background: #ff8533;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>You're Offline</h1>
+        <p>Don't worry! You can still use these features while offline:</p>
+        
+        <div class="features">
+            <div class="feature">
+                ⌨️ Typing Practice - Practice with cached sentences
+            </div>
+            <div class="feature">
+                📝 Quiz - Take quizzes with cached questions
+            </div>
+        </div>
+        
+        <button onclick="location.reload()" class="reload-button">
+            Try Reconnecting
+        </button>
+        
+        <p style="margin-top: 20px; font-size: 14px; color: #888;">
+            Your progress will be synced when you're back online.
+        </p>
+    </div>
+</body>
+</html>

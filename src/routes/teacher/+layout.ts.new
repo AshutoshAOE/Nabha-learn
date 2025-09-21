@@ -1,0 +1,32 @@
+import { redirect } from '@sveltejs/kit';
+import type { LayoutLoad } from './$types';
+
+export const load: LayoutLoad = async ({ parent }) => {
+    try {
+        const { session, profile } = await parent();
+        
+        if (!session?.user) {
+            console.error('No session in teacher layout');
+            throw redirect(302, '/');
+        }
+
+        if (!profile) {
+            console.error('No profile in teacher layout');
+            throw redirect(302, '/');
+        }
+
+        if (profile.role !== 'teacher') {
+            console.error('Access denied - User is not a teacher:', profile.role);
+            throw redirect(302, '/dashboard');
+        }
+
+        return {
+            session,
+            profile
+        };
+
+    } catch (err) {
+        console.error('Error in teacher layout:', err);
+        throw redirect(302, '/');
+    }
+};

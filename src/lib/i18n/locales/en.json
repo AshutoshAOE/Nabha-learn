@@ -1,0 +1,166 @@
+        {
+          "homepage": {
+            "hero": {
+              "title": "Nabha-learn",
+              "subtitle": "Empowering Rural Education",
+              "description": "Bringing quality education to every student in Nabha, Punjab. Learn anytime, anywhere with our offline-first educational platform designed specifically for rural communities.",
+              "cta_primary": "Start Learning",
+              "cta_secondary": "Learn More",
+              "image_alt": "Smiling students in a bright classroom",
+              "stats": {
+                "students": "Students",
+                "lessons": "Lessons",
+                "satisfaction": "Satisfaction"
+              }
+            },
+            "features": {
+              "title": "Why Choose Nabha-learn?",
+              "subtitle": "Designed specifically for rural students with features that work even in areas with limited internet connectivity.",
+              "offline": {
+                "title": "Works Offline",
+                "description": "Download lessons and learn without internet. Perfect for areas with poor connectivity."
+              },
+              "multilingual": {
+                "title": "Multilingual Support",
+                "description": "Learn in English and Punjabi. Content adapted for local context and culture."
+              },
+              "mobile": {
+                "title": "Mobile First",
+                "description": "Optimized for smartphones and tablets. Works great on any device you have."
+              },
+              "personalized": {
+                "title": "Personalized Learning",
+                "description": "Adaptive content that adjusts to your learning pace and style."
+              },
+              "teachers": {
+                "title": "Teacher Support",
+                "description": "Get help from qualified teachers and track your progress with detailed analytics."
+              },
+              "progress": {
+                "title": "Track Progress",
+                "description": "Monitor your learning journey with detailed progress reports and achievements."
+              },
+              "cta": {
+                "title": "Ready to Start Your Learning Journey?",
+                "description": "Join hundreds of students who are already learning with Nabha-learn.",
+                "button": "Get Started Now"
+              }
+            },
+            "nav": {
+              "features": "Features",
+              "about": "About",
+              "quiz": "Quiz",
+              "typing": "Typing",
+              "login": "Login"
+            },
+            "footer": {
+              "description": "Empowering rural education through technology. Making quality learning accessible to every student in Nabha, Punjab.",
+              "quick_links": "Quick Links",
+              "contact": "Contact Us",
+              "location": "Nabha, Punjab, India",
+              "email": "contact@nabha-learn.com",
+              "rights": "All rights reserved."
+            }
+          },
+          "quiz": {
+            "title": "Digital Literacy Quiz",
+            "back_to_dashboard": "Back to Dashboard",
+            "question_counter": "Question {current} of {total}",
+            "question_image_alt": "Question image",
+            "check_answer": "Check Answer",
+            "next_question": "Next Question",
+            "finish_quiz": "Finish Quiz",
+            "completed": {
+              "title": "Quiz Completed!",
+              "score": "You scored {score} out of {total} questions!",
+              "try_again": "Try Again",
+              "back_to_dashboard": "Back to Dashboard"
+            },
+            "error": {
+              "title": "Error Loading Quiz",
+              "back_button": "Back to Dashboard"
+            },
+            "no_questions": {
+              "title": "No Questions Available",
+              "message": "There are no quiz questions available at the moment. Please check back later.",
+              "back_button": "Back to Dashboard"
+            }
+          },
+          "dashboard": {
+            "title": "Nabha-learn",
+            "logout": "Logout",
+            "my_modules": "My Modules",
+            "start_learning": "Start Learning",
+            "download": "Download",
+            "delete_confirm": "Are you sure you want to delete this module from your device?",
+            "quiz": {
+              "title": "Test Your Knowledge",
+              "description": "Take our digital literacy quiz to test your understanding and track your progress.",
+              "start_button": "Start Quiz"
+            },
+            "typing": {
+              "title": "Typing Practice",
+              "description": "Improve your typing speed and accuracy with our interactive typing practice tool.",
+              "start_button": "Start Practice"
+            }
+          },
+          "lesson": {
+            "back_to_dashboard": "Back to Dashboard",
+            "loading": "Loading lesson..."
+          },
+          "myrecord": {
+            "title": "My Learning Progress",
+            "my_progress": "My Progress",
+            "track_your_progress": "View your quiz scores and typing practice results",
+            "view_progress": "View Progress",
+            "card_description": "Track your learning journey, view past quiz results and typing stats.",
+            "back_to_dashboard": "Back to Dashboard",
+            "no_quiz_results": "No quiz attempts yet",
+            "no_typing_results": "No typing tests completed yet",
+            "recent_quizzes": "Recent Quiz Results",
+            "recent_typing": "Recent Typing Tests",
+            "table": {
+              "date": "Date",
+              "score": "Score",
+              "questions": "Questions",
+              "wpm": "WPM",
+              "accuracy": "Accuracy"
+            },
+            "stats": {
+              "avg_quiz_score": "Average Quiz Score",
+              "best_wpm": "Best Typing Speed",
+              "avg_accuracy": "Average Accuracy"
+            }
+          },
+          "typing": {
+            "title": "Typing Practice",
+            "back_to_dashboard": "Back to Dashboard",
+            "wpm": "WPM",
+            "accuracy": "Accuracy",
+            "time": "Time",
+            "chars": "Chars",
+            "start_typing": "Start typing...",
+            "click_start": "Click 'Start Test' to begin",
+            "start_test": "Start Test",
+            "finish_test": "Finish Test",
+            "new_test": "New Test",
+            "reset": "Reset",
+            "loading": "Loading...",
+            "result_saved": "Result Saved!",
+            "shortcuts": {
+              "help": "Keyboard Shortcuts:",
+              "reset": "Reset",
+              "new_test": "New Test"
+            },
+            "error": {
+              "title": "Error Loading Typing Practice",
+              "back_button": "Back to Dashboard"
+            },
+            "no_sentence": {
+              "title": "No Sentences Available",
+              "message": "There are no typing sentences available at the moment. Please check back later.",
+              "back_button": "Back to Dashboard"
+            }
+          }
+        }
+        

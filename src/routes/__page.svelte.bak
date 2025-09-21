@@ -1,0 +1,307 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { supabase } from '$lib/supabaseClient';
+	import { user } from '$lib/store';
+	import type { Module } from '$lib/db'; // Import our Module type from db.ts
+	import { db } from '$lib/db'; // Import our local Dexie database!
+
+	// --- State Management ---
+	let modules = $state<Module[]>([]);
+	let localModuleIds = $state<Set<number>>(new Set()); // A set to quickly check if a module is downloaded
+	let isLoading = $state(true);
+	let error = $state('');
+	let isOffline = $state(false);
+	let email = $state('');
+	let password = $state('');
+	let isSigningUp = $state(false);
+
+	// --- Lifecycle & Event Listeners ---
+	onMount(() => {
+		// This runs once when the component is first created.
+
+		// 1. Listen for auth changes (login/logout)
+		const {
+			data: { subscription }
+		} = supabase.auth.onAuthStateChange((_event, session) => {
+			user.set(session?.user ?? null);
+		});
+
+		// 2. Set the initial user state on page load
+		supabase.auth.getSession().then(({ data: { session } }) => {
+			user.set(session?.user ?? null);
+		});
+
+		// 3. Listen for online/offline status changes
+		window.addEventListener('online', () => {
+			isOffline = false;
+			loadModules(); // Reload modules when coming back online
+		});
+		window.addEventListener('offline', () => (isOffline = true));
+		isOffline = !navigator.onLine; // Set initial status
+
+		return () => subscription.unsubscribe();
+	});
+
+	// --- Reactive Effect (Svelte 5 Runes) ---
+	// This code automatically runs whenever the value of `$user` changes.
+	$effect(() => {
+		if ($user) {
+			loadModules(); // If the user logs in, fetch their modules.
+		} else {
+			// If user logs out, clear everything.
+			modules = [];
+			localModuleIds = new Set();
+		}
+	});
+
+	// --- Core Data Logic ---
+	async function loadModules() {
+		isLoading = true;
+		error = '';
+
+		try {
+			// Step 1: Always get the list of locally saved modules first.
+			const localModules = await db.modules.toArray();
+			localModuleIds = new Set(localModules.map((m) => m.id));
+
+			// Step 2: Check if we are online.
+			if (!navigator.onLine) {
+				isOffline = true;
+				// If offline, our module list is ONLY what's stored locally.
+				modules = localModules;
+				if (modules.length === 0) {
+					error = 'You are offline. No modules have been downloaded yet.';
+				}
+			} else {
+				isOffline = false;
+				// If online, fetch the master list from Supabase.
+				const { data, error: supabaseError } = await supabase.from('modules').select('*');
+
+				if (supabaseError) throw supabaseError;
+
+				if (data) {
+					modules = data;
+				}
+				if (modules.length === 0) {
+					error = 'No modules found. Please contact your teacher.';
+				}
+			}
+		} catch (e: any) {
+			error = 'Failed to load modules: ' + e.message;
+			console.error(e);
+		} finally {
+			isLoading = false;
+		}
+	}
+
+	// --- Interaction Functions ---
+	async function handleDownload(moduleToDownload: Module) {
+		try {
+			// FIX 1: Create a truly plain object for Dexie.
+			const plainModuleObject = JSON.parse(JSON.stringify(moduleToDownload));
+			await db.modules.add(plainModuleObject);
+
+			// FIX 2: Create a NEW Set to trigger Svelte's reactivity.
+			localModuleIds = new Set([...localModuleIds, moduleToDownload.id]);
+		} catch (e) {
+			console.error('Failed to download module:', e);
+			alert('Could not save module for offline use.');
+		}
+	}
+
+	async function handleDelete(moduleId: number) {
+		if (confirm('Are you sure you want to delete this module from your device?')) {
+			try {
+				await db.modules.delete(moduleId);
+
+				// FIX 2 (Applied here as well): Create a new Set for reactivity.
+				const newIds = new Set(localModuleIds);
+				newIds.delete(moduleId);
+				localModuleIds = newIds;
+
+				// If we are offline, we also need to remove it from the visible list
+				if (isOffline) {
+					modules = modules.filter((m) => m.id !== moduleId);
+				}
+			} catch (e) {
+				console.error('Failed to delete module:', e);
+				alert('Could not delete module.');
+			}
+		}
+	}
+
+	function handleStartLesson(moduleId: number) {
+		alert(`This would open the lesson for module ID: ${moduleId}`);
+	}
+
+	// --- Auth Functions ---
+	async function handleAuth(event: SubmitEvent) {
+		event.preventDefault(); // Manually prevent page reload
+		try {
+			isLoading = true;
+			const { error } = isSigningUp
+				? await supabase.auth.signUp({ email, password })
+				: await supabase.auth.signInWithPassword({ email, password });
+
+			if (error) throw error;
+			// For sign-up, you might want to show a message.
+			if (isSigningUp) {
+                alert('Signed up successfully! Please log in.');
+                isSigningUp = false;
+            }
+		} catch (e: any) {
+			alert(e.message);
+		} finally {
+			isLoading = false;
+		}
+	}
+
+	async function handleLogout() {
+		await supabase.auth.signOut();
+	}
+</script>
+
+<div class="min-h-screen bg-gray-100 font-sans text-gray-900">
+	{#if $user}
+		<!-- STUDENT DASHBOARD PAGE -->
+		<div class="w-full max-w-7xl mx-auto">
+			<!-- Header -->
+			<header
+				class="flex items-center justify-between p-4 bg-white shadow-md sticky top-0 z-10"
+			>
+				<h1 class="text-2xl font-bold text-gray-900">Nabha-learn</h1>
+				<div class="flex items-center space-x-4">
+					<span class="text-gray-700 hidden sm:block">{$user.email}</span>
+					<button
+						onclick={handleLogout}
+						class="px-4 py-2 font-semibold text-white bg-orange-500 rounded-lg hover:bg-orange-600 transition-colors"
+					>
+						Logout
+					</button>
+				</div>
+			</header>
+
+			<!-- Main Content -->
+			<main class="p-4 sm:p-6">
+				{#if isOffline}
+					<div class="p-4 mb-6 bg-orange-100 border-l-4 border-orange-500 text-orange-700">
+						<p class="font-bold">Offline Mode</p>
+						<p>You are currently offline. Only downloaded modules are shown.</p>
+					</div>
+				{/if}
+
+				<h2 class="text-xl font-bold mb-4">My Modules</h2>
+
+				{#if isLoading}
+					<p class="text-gray-500 text-center">Loading modules...</p>
+				{:else if error}
+					<p class="p-4 text-center text-red-700 bg-red-100 rounded-lg">{error}</p>
+				{:else if modules.length === 0}
+					<p class="text-gray-500 text-center">No modules found. Please contact your teacher.</p>
+				{:else}
+					<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+						{#each modules as module (module.id)}
+							<div
+								class="flex flex-col justify-between p-5 bg-white rounded-2xl shadow-lg transition-transform hover:scale-105"
+							>
+								<div>
+									<h3 class="text-lg font-bold">{module.title}</h3>
+									<p class="text-sm text-gray-500 mt-1">{module.subject}</p>
+									<p class="text-sm font-medium text-gray-600 mt-2">Size: {module.size_mb} MB</p>
+								</div>
+								<div class="mt-4 flex items-center justify-between">
+									{#if localModuleIds.has(module.id)}
+										<!-- Downloaded State -->
+										<button
+											onclick={() => handleStartLesson(module.id)}
+											class="px-4 py-2 font-semibold text-white bg-green-500 rounded-lg hover:bg-green-600 transition-colors flex-grow"
+										>
+											Start Learning
+										</button>
+										<button
+											onclick={() => handleDelete(module.id)}
+											class="ml-2 p-2 text-gray-500 hover:text-red-600 hover:bg-red-100 rounded-full transition-colors"
+											aria-label="Delete module from device"
+										>
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												class="h-6 w-6"
+												fill="none"
+												viewBox="0 0 24 24"
+												stroke="currentColor"
+												><path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+												/></svg
+											>
+										</button>
+									{:else}
+										<!-- Not Downloaded State -->
+										<button
+											onclick={() => handleDownload(module)}
+											disabled={isOffline}
+											class="w-full px-4 py-2 font-semibold text-white bg-orange-500 rounded-lg hover:bg-orange-600 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+										>
+											Download
+										</button>
+									{/if}
+								</div>
+							</div>
+						{/each}
+					</div>
+				{/if}
+			</main>
+		</div>
+	{:else}
+		<!-- LOGIN / SIGN UP PAGE -->
+		<div class="flex flex-col items-center justify-center min-h-screen p-4">
+			<div class="w-full max-w-sm p-8 space-y-6 bg-white rounded-2xl shadow-lg">
+				<div class="text-center">
+					<h1 class="text-4xl font-bold text-gray-900">Nabha-learn</h1>
+					<p class="mt-2 text-gray-600">{isSigningUp ? 'Create a new account' : 'Welcome back!'}</p>
+				</div>
+				<form class="space-y-6" onsubmit={handleAuth}>
+					<div>
+						<label for="email" class="text-sm font-medium text-gray-700">Email Address</label>
+						<input
+							bind:value={email}
+							id="email"
+							type="email"
+							required
+							class="w-full px-4 py-2 mt-1 border border-gray-300 rounded-lg shadow-sm focus:ring-orange-500 focus:border-orange-500"
+							placeholder="you@example.com"
+						/>
+					</div>
+					<div>
+						<label for="password" class="text-sm font-medium text-gray-700">Password</label>
+						<input
+							bind:value={password}
+							id="password"
+							type="password"
+							required
+							class="w-full px-4 py-2 mt-1 border border-gray-300 rounded-lg shadow-sm focus:ring-orange-500 focus:border-orange-500"
+							placeholder="••••••••"
+						/>
+					</div>
+					<div>
+						<button
+							type="submit"
+							class="w-full px-4 py-3 font-semibold text-white bg-orange-500 rounded-lg hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-colors"
+							disabled={isLoading}
+						>
+							{isLoading ? 'Loading...' : isSigningUp ? 'Sign Up' : 'Login'}
+						</button>
+					</div>
+				</form>
+				<div class="text-center">
+					<button class="text-sm text-gray-600 hover:underline" onclick={() => (isSigningUp = !isSigningUp)}>
+						{isSigningUp ? 'Already have an account? Login' : 'Need an account? Sign Up'}
+					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
+</div>
+
